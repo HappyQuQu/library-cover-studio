@@ -24,6 +24,7 @@ export default {
   "serverRequired": "Select a media server.",
   "librariesLoading": "Loading libraries and collections. Please wait.",
   "librariesFailed": "Unable to load libraries and collections. Please try again.",
+  "selectionUnverified": "Previously selected: {{count}}. Availability has not been confirmed.",
   "libraryRequired": "Select at least one library or collection.",
   "librariesMissing": "Some libraries or collections are unavailable. Refresh or select them again.",
   "sortInvalid": "This server does not support the selected sort order. Choose another order.",

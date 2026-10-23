@@ -70,6 +70,7 @@ test('workflow failures localize codes while keeping backend diagnostics intact'
     ['TASK_RUNNING', /task is running/], ['MEDIA_UNSUPPORTED_SORT', /sort order/],
     ['STORE_VERSION_CHANGED', /Refresh the catalog/], ['STORE_APP_UPGRADE_REQUIRED', /newer app version/],
     ['STORE_PACKAGE_INVALID', /verification failed/], ['HISTORY_IMAGE_NOT_FOUND', /no longer available/],
+    ['MEDIA_TIMEOUT', /connection timed out/], ['MEDIA_UNREACHABLE', /backend cannot reach/],
   ] as const) {
     const error = { response: { data: { error: { code, message: '后端原始诊断' } } } };
     assert.match(getLocalizedApiError(error), pattern);

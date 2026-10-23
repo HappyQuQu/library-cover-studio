@@ -62,6 +62,7 @@ export function TaskConfigDialog({ task, onClose }: { task: Task | null; onClose
   const serversQuery = useServers();
   const templatesQuery = useTemplates();
   const librariesQuery = useServerCoverTargets(serverId);
+  const targetsReady = librariesQuery.isSuccess && !librariesQuery.isFetching;
   const servers = serversQuery.data || [];
   const templates = templatesQuery.data || [];
   const selected = configs.filter(config => config.enabled);
@@ -109,7 +110,7 @@ export function TaskConfigDialog({ task, onClose }: { task: Task | null; onClose
   useEffect(() => { previewRequest.current?.abort(); setPreviewLoading(false); setPreviewError(null); }, [previewKey]);
   const previewNote = coverPreview?.key === previewKey ? getPreviewNote(coverPreview) : '';
   const missingLibraries = selected.some(config => !librariesQuery.data?.some(library => library.id === config.libraryId));
-  const libraryValid = !!name.trim() && !!serverId && selected.length > 0 && !librariesQuery.isFetching && !librariesQuery.isError && !missingLibraries;
+  const libraryValid = !!name.trim() && !!serverId && selected.length > 0 && targetsReady && !missingLibraries;
   const templatesValid = selected.every(config => templateSelectionValid(config, templates));
   const errors = useMemo<DisplayMessage | null>(() => {
     if (!name.trim()) return { key: 'taskWizard.nameRequired' };
@@ -179,13 +180,13 @@ export function TaskConfigDialog({ task, onClose }: { task: Task | null; onClose
             {!serversQuery.isLoading && !servers.length && <Link to="/servers" className="studio-secondary">{t('taskWizard.addServer')}<ArrowRight size={14} /></Link>}
             {serverId && <>
               <div className="task-library-toolbar"><label className="studio-search"><Search size={15} /><input aria-label={t('taskWizard.searchLibraries')} placeholder={t('taskWizard.searchPlaceholder')} value={search} onChange={event => setSearch(event.target.value)} /></label>
-                <button type="button" className="studio-secondary" disabled={!visible.length} onClick={() => {
+                <button type="button" className="studio-secondary" disabled={!targetsReady || !visible.length} onClick={() => {
                   const allSelected = visible.every(config => config.enabled);
                   setConfigs(previous => previous.map(config => visible.some(item => item.libraryId === config.libraryId) ? { ...config, enabled: !allSelected } : config));
                 }}>{visible.length && visible.every(config => config.enabled) ? t('taskWizard.clearSelection') : t('taskWizard.selectResults')}</button></div>
-              <div className="task-selection-count">{t('taskWizard.selectionCount', { count: selected.length, total: configs.length })}</div>
+              <div className="task-selection-count">{targetsReady ? t('taskWizard.selectionCount', { count: selected.length, total: configs.length }) : t('taskWizard.selectionUnverified', { count: selected.length })}</div>
               {librariesQuery.isFetching ? <div className="studio-empty"><Loader2 className="animate-spin" size={22} />{t('taskWizard.readingLibraries')}</div>
-                : librariesQuery.isError ? <div className="studio-empty" role="alert">{t('taskWizard.readFailed')}<button className="studio-secondary" onClick={() => void librariesQuery.refetch()}>{t('taskWizard.reload')}</button></div>
+                : librariesQuery.isError ? <div className="studio-empty" role="alert"><strong>{t('taskWizard.readFailed')}</strong><p>{getLocalizedApiError(librariesQuery.error, 'connection')}</p><ErrorDetails error={librariesQuery.error} /><button className="studio-secondary" onClick={() => void librariesQuery.refetch()}>{t('taskWizard.reload')}</button></div>
                 : !librariesQuery.data?.length ? <div className="studio-empty">{t('taskWizard.noLibraries')}<button className="studio-secondary" onClick={() => void librariesQuery.refetch()}>{t('taskWizard.refreshLibraries')}</button></div>
                 : !visible.length ? <div className="studio-empty">{t('taskWizard.noMatches')}</div>
                 : <div className="task-library-list">{visible.map(config => { const Icon = config.libraryType === 'movies' ? Film : config.libraryType === 'tvshows' ? Tv : config.libraryType === 'collection' ? Library : Folder;
@@ -269,9 +270,9 @@ export function TaskConfigDialog({ task, onClose }: { task: Task | null; onClose
               : <div className="preview-placeholder"><Palette size={30} /><span>{previewTemplate ? t('taskWizard.generateHint') : selected.length ? t('taskWizard.chooseTemplateHint') : t('taskWizard.startHint')}</span></div>}</div>
           <p className="studio-muted">{previewImage ? previewNote : previewTemplate?.thumbnailPath ? t('taskWizard.exampleHint') : t('taskWizard.previewHint')}</p>
           {previewImage && coverPreview && getPreviewNoteDetails(coverPreview) && <ErrorDetails error={{ message: getPreviewNoteDetails(coverPreview) }} />}
-          <button type="button" className="studio-secondary task-preview-button" disabled={!previewTemplate || !previewConfig || previewLoading || librariesQuery.isFetching || missingLibraries} onClick={() => void generatePreview()}>
+          <button type="button" className="studio-secondary task-preview-button" disabled={!previewTemplate || !previewConfig || previewLoading || !targetsReady || missingLibraries} onClick={() => void generatePreview()}>
             {previewLoading ? <Loader2 size={15} className="animate-spin" /> : <Eye size={15} />}{previewLoading ? t('taskWizard.generating') : previewImage ? t('taskWizard.regenerate') : t('taskWizard.generate')}</button>
-          {previewConfig?.templateMode === 'random' && <><p className="studio-muted">{t('taskWizard.randomPreviewHint')}</p><button type="button" className="studio-secondary task-preview-button" disabled={previewCandidates.length < 2 || previewLoading || !templatesValid || missingLibraries || librariesQuery.isFetching} onClick={() => void generatePreview(true)}>{t('taskWizard.changePreviewTemplate')}</button></>}
+          {previewConfig?.templateMode === 'random' && <><p className="studio-muted">{t('taskWizard.randomPreviewHint')}</p><button type="button" className="studio-secondary task-preview-button" disabled={previewCandidates.length < 2 || previewLoading || !templatesValid || missingLibraries || !targetsReady} onClick={() => void generatePreview(true)}>{t('taskWizard.changePreviewTemplate')}</button></>}
           {resolvedPreview?.warningMessage && <ErrorDetails error={{ message: resolvedPreview.warningMessage }} />}
           {previewError && <div role="alert"><p className="studio-error">{displayMessage(previewError)}</p>{'error' in previewError && <ErrorDetails error={previewError.error} />}</div>}
           <div className="task-preview-meta"><span>{previewTemplate?.name || t('taskWizard.noTemplate')}</span><span>{previewTemplate ? `${previewTemplate.width} × ${previewTemplate.height}` : t('taskWizard.coverSize')}</span></div>
@@ -280,7 +281,7 @@ export function TaskConfigDialog({ task, onClose }: { task: Task | null; onClose
       </div>
       <footer className="task-config-footer"><div>{configError ? <div role="alert"><p className="studio-error">{displayMessage(configError)}</p>{'error' in configError && <ErrorDetails error={configError.error} />}</div> : <span>{t('taskWizard.stepCount', { step: step + 1, total: 4 })}</span>}</div>
         <div><button type="button" className="studio-secondary" disabled={saving} onClick={() => step ? setStep(step - 1) : onClose()}>{step ? <ArrowLeft size={14} /> : null}{step ? t('taskWizard.back') : t('common.cancel')}</button>
-          {step < 3 ? <button type="button" className="studio-primary" onClick={goNext} disabled={saving}>{t('taskWizard.next')}<ArrowRight size={14} /></button>
+          {step < 3 ? <button type="button" className="studio-primary" onClick={goNext} disabled={saving || !targetsReady}>{t('taskWizard.next')}<ArrowRight size={14} /></button>
             : <button type="button" className="studio-primary" disabled={saving || !libraryValid || !templatesValid || !sortsValid || !scheduleValid} onClick={() => void save()}>
               {saving ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}{saving ? t('taskWizard.saving') : task ? t('taskWizard.saveChanges') : t('taskWizard.create')}</button>}</div>
       </footer>

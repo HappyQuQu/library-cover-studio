@@ -21,6 +21,7 @@ export default {
   "serverRequired": "请选择媒体服务器",
   "librariesLoading": "正在读取媒体库或合集，请稍候",
   "librariesFailed": "媒体库或合集读取失败，请重试",
+  "selectionUnverified": "原配置已选 {{count}} 项，尚未确认可用",
   "libraryRequired": "请至少选择一个媒体库或合集",
   "librariesMissing": "部分媒体库或合集无法读取，请刷新或重新选择",
   "sortInvalid": "此服务器不支持当前排序方式，请重新选择素材排序",

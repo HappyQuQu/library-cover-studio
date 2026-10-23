@@ -9,6 +9,8 @@ export default {
   "serverNotFound": "媒体服务器不存在，请刷新列表。",
   "connectionFailed": "无法连接媒体服务器，请检查地址、API 密钥与网络连接。",
   "mediaAuth": "媒体服务器拒绝访问，请检查 API 密钥及其权限。",
+  "mediaTimeout": "连接媒体服务器超时，请检查服务状态及后端或容器到媒体服务器的网络连接。",
+  "mediaUnreachable": "后端无法连接媒体服务器，请检查服务器地址、网络和证书。",
   "templateNotFound": "模板不存在，请刷新列表。",
   "templateLocked": "模板已锁定，请先解锁再操作。",
   "templateInUse": "模板正在被任务使用，请先更换任务模板。",

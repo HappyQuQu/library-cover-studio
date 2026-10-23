@@ -110,8 +110,8 @@ export function getLocalizedApiError(value: unknown, context: ApiErrorContext = 
     case 'SERVER_NOT_FOUND': return i18n.t('errors.serverNotFound');
     case 'MEDIA_AUTH_FAILED':
     case 'MEDIA_FORBIDDEN': return i18n.t('errors.mediaAuth');
-    case 'MEDIA_TIMEOUT':
-    case 'MEDIA_UNREACHABLE':
+    case 'MEDIA_TIMEOUT': return i18n.t('errors.mediaTimeout');
+    case 'MEDIA_UNREACHABLE': return i18n.t('errors.mediaUnreachable');
     case 'MEDIA_REQUEST_FAILED':
     case 'MEDIA_INVALID_URL':
     case 'MEDIA_INVALID_RESPONSE': return i18n.t('errors.connectionFailed');

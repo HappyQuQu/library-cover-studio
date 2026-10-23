@@ -12,6 +12,8 @@ export default {
   "serverNotFound": "The media server was not found. Refresh the list.",
   "connectionFailed": "Unable to connect to the media server. Check its address, API key, and network connection.",
   "mediaAuth": "The media server denied access. Check the API key and its permissions.",
+  "mediaTimeout": "The media server connection timed out. Check the server and the network from the backend or container to the media server.",
+  "mediaUnreachable": "The backend cannot reach the media server. Check its address, network connection, and certificate.",
   "templateNotFound": "The template was not found. Refresh the list.",
   "templateLocked": "The template is locked. Unlock it before continuing.",
   "templateInUse": "This template is used by a task. Choose another template for that task first.",
